@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🍷 Wine Cultivar Origin Predictor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, #2d1b3d 0%, #4a1a3a 25%, #6b1e3f 50%, #8b2942 75%, #a43446 100%);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Wine glass decorative elements */
+        .wine-decoration {
+            position: fixed;
+            opacity: 0.05;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .wine-glass-1 {
+            font-size: 200px;
+            top: 10%;
+            right: 5%;
+            transform: rotate(-15deg);
+        }
+
+        .wine-glass-2 {
+            font-size: 150px;
+            bottom: 10%;
+            left: 5%;
+            transform: rotate(15deg);
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #6b1e3f 0%, #8b2942 100%);
+            padding: 50px 40px;
+            border-radius: 25px 25px 0 0;
+            text-align: center;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.5);
+            border: 3px solid #d4af37;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.1) 0%, transparent 70%);
+            animation: shimmer 6s infinite;
+        }
+
+        @keyframes shimmer {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(180deg); }
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .wine-icon {
+            font-size: 4em;
+            margin-bottom: 15px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+        }
+
+        .header h1 {
+            color: #fff;
+            font-family: 'Playfair Display', serif;
+            font-size: 3em;
+            font-weight: 900;
+            margin-bottom: 15px;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.5);
+            letter-spacing: 2px;
+        }
+
+        .header .tagline {
+            color: #d4af37;
+            font-size: 1.3em;
+            font-weight: 600;
+            font-style: italic;
+        }
+
+        .main-card {
+            background: linear-gradient(135deg, #1a0f1f 0%, #2a1a2a 100%);
+            padding: 50px;
+            border-radius: 0 0 25px 25px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+            border: 3px solid #d4af37;
+            border-top: none;
+        }
+
+        .info-banner {
+            background: linear-gradient(90deg, rgba(107, 30, 63, 0.5) 0%, rgba(139, 41, 66, 0.5) 100%);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 40px;
+            border: 2px solid #d4af37;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .info-banner .info-text {
+            color: #fff;
+            font-weight: 600;
+            flex: 1;
+        }
+
+        .info-banner .algorithm {
+            color: #d4af37;
+            font-weight: 700;
+        }
+
+        .info-banner .accuracy-badge {
+            background: linear-gradient(135deg, #d4af37, #f4d03f);
+            color: #2d1b3d;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-weight: 800;
+            font-size: 1.1em;
+            box-shadow: 0 5px 15px rgba(212, 175, 55, 0.4);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .form-group {
+            position: relative;
+        }
+
+        label {
+            display: block;
+            color: #d4af37;
+            font-weight: 700;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        input {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid #6b1e3f;
+            border-radius: 12px;
+            font-size: 1em;
+            font-family: 'Montserrat', sans-serif;
+            transition: all 0.3s ease;
+            background: rgba(42, 26, 42, 0.8);
+            color: #fff;
+        }
+
+        input::placeholder {
+            color: rgba(212, 175, 55, 0.5);
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #d4af37;
+            background: rgba(42, 26, 42, 1);
+            box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.2);
+            transform: translateY(-2px);
+        }
+
+        input:hover {
+            border-color: #8b2942;
+        }
+
+        .input-hint {
+            font-size: 0.75em;
+            color: rgba(212, 175, 55, 0.7);
+            margin-top: 6px;
+            font-style: italic;
+        }
+
+        .btn-container {
+            display: flex;
+            gap: 20px;
+            margin-top: 40px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 20px;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.2em;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Montserrat', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .btn-predict {
+            background: linear-gradient(135deg, #8b2942 0%, #6b1e3f 100%);
+            color: #fff;
+            border: 3px solid #d4af37;
+            box-shadow: 0 8px 25px rgba(139, 41, 66, 0.5);
+        }
+
+        .btn-predict:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(139, 41, 66, 0.7);
+        }
+
+        .btn-reset {
+            background: linear-gradient(135deg, #2d1b3d 0%, #4a1a3a 100%);
+            color: #d4af37;
+            border: 3px solid #6b1e3f;
+            box-shadow: 0 8px 25px rgba(45, 27, 61, 0.5);
+        }
+
+        .btn-reset:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(45, 27, 61, 0.7);
+        }
+
+        .btn:active {
+            transform: translateY(-1px);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .wine-pour {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 20px;
+            position: relative;
+        }
+
+        .wine-pour::before {
+            content: '🍷';
+            font-size: 60px;
+            position: absolute;
+            animation: pour 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pour {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(45deg); }
+        }
+
+        .loading p {
+            color: #d4af37;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+
+        .result {
+            display: none;
+            margin-top: 40px;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            border: 3px solid #d4af37;
+        }
+
+        .result.show {
+            display: block;
+            animation: slideUp 0.6s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result.class-0 {
+            background: linear-gradient(135deg, rgba(139, 41, 66, 0.3) 0%, rgba(107, 30, 63, 0.3) 100%);
+        }
+
+        .result.class-1 {
+            background: linear-gradient(135deg, rgba(74, 26, 58, 0.3) 0%, rgba(45, 27, 61, 0.3) 100%);
+        }
+
+        .result.class-2 {
+            background: linear-gradient(135deg, rgba(164, 52, 70, 0.3) 0%, rgba(139, 41, 66, 0.3) 100%);
+        }
+
+        .result-icon {
+            font-size: 5em;
+            margin-bottom: 20px;
+        }
+
+        .result h2 {
+            color: #d4af37;
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5em;
+            margin-bottom: 15px;
+            font-weight: 900;
+        }
+
+        .cultivar-name {
+            color: #fff;
+            font-size: 1.8em;
+            font-weight: 700;
+            margin-bottom: 25px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        .confidence-container {
+            margin: 30px 0;
+        }
+
+        .confidence-label {
+            color: #d4af37;
+            font-weight: 700;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .confidence-bar {
+            background: rgba(42, 26, 42, 0.8);
+            height: 50px;
+            border-radius: 25px;
+            overflow: hidden;
+            position: relative;
+            border: 2px solid #6b1e3f;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #8b2942, #d4af37);
+            border-radius: 25px;
+            transition: width 1.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-weight: 800;
+            font-size: 1.2em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .probabilities {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .prob-card {
+            padding: 20px;
+            border-radius: 15px;
+            background: rgba(42, 26, 42, 0.6);
+            border: 2px solid #6b1e3f;
+            transition: all 0.3s ease;
+        }
+
+        .prob-card:hover {
+            transform: translateY(-5px);
+            border-color: #d4af37;
+            box-shadow: 0 10px 30px rgba(212, 175, 55, 0.3);
+        }
+
+        .prob-label {
+            color: #d4af37;
+            font-weight: 700;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+            text-transform: uppercase;
+        }
+
+        .prob-value {
+            color: #fff;
+            font-size: 1.8em;
+            font-weight: 800;
+        }
+
+        .error {
+            background: linear-gradient(135deg, rgba(139, 41, 66, 0.5) 0%, rgba(107, 30, 63, 0.5) 100%);
+            color: #d4af37;
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 25px;
+            display: none;
+            border: 3px solid #8b2942;
+        }
+
+        .error.show {
+            display: block;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 30px;
+            color: rgba(212, 175, 55, 0.7);
+            font-size: 0.9em;
+        }
+
+        .footer a {
+            color: #d4af37;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .btn-container {
+                flex-direction: column;
+            }
+
+            .probabilities {
+                grid-template-columns: 1fr;
+            }
+
+            .main-card {
+                padding: 30px 20px;
+            }
+        }
+
+        /* Elegant wine stain effect */
+        .wine-stain {
+            position: fixed;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(139, 41, 66, 0.2) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .stain-1 {
+            top: 20%;
+            left: 10%;
+        }
+
+        .stain-2 {
+            bottom: 15%;
+            right: 15%;
+        }
+    </style>
+</head>
+<body>
+    <div class="wine-decoration wine-glass-1">🍷</div>
+    <div class="wine-decoration wine-glass-2">🍾</div>
+    <div class="wine-stain stain-1"></div>
+    <div class="wine-stain stain-2"></div>
+
+    <div class="container">
+        <div class="header">
+            <div class="header-content">
+                <div class="wine-icon">🍷</div>
+                <h1>Wine Cultivar Origin Predictor</h1>
+                <p class="tagline">Sophisticated AI-Powered Classification</p>
+            </div>
+        </div>
+
+        <div class="main-card">
+            <div class="info-banner">
+                <div class="info-text">
+                    🧪 <span class="algorithm">Random Forest Classifier</span> • 
+                    6 Chemical Features • 3 Cultivar Classes
+                </div>
+                <div class="accuracy-badge">
+                    Accuracy: {{ "%.1f"|format(accuracy * 100) }}%
+                </div>
+            </div>
+
+            <form id="predictionForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>🍇 Alcohol</label>
+                        <input type="number" name="alcohol" step="0.01" required placeholder="e.g., 13.5">
+                        <div class="input-hint">Alcohol content (%)</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>🧬 Flavanoids</label>
+                        <input type="number" name="flavanoids" step="0.01" required placeholder="e.g., 2.8">
+                        <div class="input-hint">Flavanoid content</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>🎨 Color Intensity</label>
+                        <input type="number" name="color_intensity" step="0.01" required placeholder="e.g., 5.5">
+                        <div class="input-hint">Wine color intensity</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>🌈 Hue</label>
+                        <input type="number" name="hue" step="0.01" required placeholder="e.g., 1.0">
+                        <div class="input-hint">Color hue measurement</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>⚗️ Proline</label>
+                        <input type="number" name="proline" step="1" required placeholder="e.g., 1200">
+                        <div class="input-hint">Proline amino acid content</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>🧪 Total Phenols</label>
+                        <input type="number" name="total_phenols" step="0.01" required placeholder="e.g., 2.5">
+                        <div class="input-hint">Total phenolic content</div>
+                    </div>
+                </div>
+
+                <div class="btn-container">
+                    <button type="submit" class="btn btn-predict">
+                        <span>🔍 Predict Cultivar</span>
+                    </button>
+                    <button type="reset" class="btn btn-reset">
+                        <span>🔄 Reset Form</span>
+                    </button>
+                </div>
+            </form>
+
+            <div class="loading" id="loading">
+                <div class="wine-pour"></div>
+                <p>Analyzing wine properties...</p>
+            </div>
+
+            <div class="error" id="error"></div>
+
+            <div class="result" id="result">
+                <div class="result-icon" id="resultIcon">🍷</div>
+                <h2>Predicted Cultivar</h2>
+                <div class="cultivar-name" id="cultivarName">Class 0</div>
+                
+                <div class="confidence-container">
+                    <div class="confidence-label">Prediction Confidence</div>
+                    <div class="confidence-bar">
+                        <div class="confidence-fill" id="confidenceFill">0%</div>
+                    </div>
+                </div>
+
+                <div class="probabilities" id="probabilities">
+                    <!-- Probability cards will be inserted here -->
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>🍷 Wine Cultivar Classification System • Educational ML Project 2026</p>
+            <p>Powered by Random Forest • <a href="/about">View Model Metrics</a></p>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('predictionForm');
+        const loading = document.getElementById('loading');
+        const result = document.getElementById('result');
+        const error = document.getElementById('error');
+
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            // Hide previous results
+            result.classList.remove('show', 'class-0', 'class-1', 'class-2');
+            error.classList.remove('show');
+            loading.classList.add('show');
+            
+            // Get form data
+            const formData = new FormData(this);
+            
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                loading.classList.remove('show');
+                
+                if (data.success) {
+                    displayResult(data);
+                } else {
+                    error.textContent = '❌ Error: ' + data.error;
+                    error.classList.add('show');
+                }
+            } catch (err) {
+                loading.classList.remove('show');
+                error.textContent = '❌ An error occurred. Please try again!';
+                error.classList.add('show');
+            }
+        });
+
+        function displayResult(data) {
+            const resultDiv = document.getElementById('result');
+            const resultIcon = document.getElementById('resultIcon');
+            const cultivarName = document.getElementById('cultivarName');
+            const confidenceFill = document.getElementById('confidenceFill');
+            const probabilitiesDiv = document.getElementById('probabilities');
+
+            // Set cultivar name
+            cultivarName.textContent = data.cultivar_name;
+
+            // Set icon based on class
+            const icons = ['🍷', '🍾', '🥂'];
+            resultIcon.textContent = icons[data.prediction] || '🍷';
+
+            // Add class-specific styling
+            resultDiv.classList.add(`class-${data.prediction}`);
+
+            // Update confidence bar
+            confidenceFill.style.width = data.confidence + '%';
+            confidenceFill.textContent = data.confidence.toFixed(1) + '%';
+
+            // Display probabilities
+            probabilitiesDiv.innerHTML = '';
+            for (const [className, probability] of Object.entries(data.probabilities)) {
+                const card = document.createElement('div');
+                card.className = 'prob-card';
+                card.innerHTML = `
+                    <div class="prob-label">${className}</div>
+                    <div class="prob-value">${probability.toFixed(1)}%</div>
+                `;
+                probabilitiesDiv.appendChild(card);
+            }
+
+            // Show result
+            resultDiv.classList.add('show');
+        }
+
+        // Reset button
+        form.addEventListener('reset', function() {
+            result.classList.remove('show', 'class-0', 'class-1', 'class-2');
+            error.classList.remove('show');
+        });
+    </script>
+</body>
+</html>
